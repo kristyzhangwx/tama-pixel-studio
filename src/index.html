@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='%23C94C3C'/%3E%3Cpath d='M5 22l6-8 4 5 4-7 8 10' fill='none' stroke='%23F5C85B' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='23' cy='9' r='2.5' fill='%23F6F1E3'/%3E%3Cpath d='M9 25h14' stroke='%23F6F1E3' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>拓麻像素工坊——PS</title>
+<style>__STUDIO_CSS__</style>
+</head>
+<body class="ws-vdp">
+<div id="app" class="app-shell">
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect x="3" y="3" width="26" height="26" rx="5" fill="#C94C3C"/><path d="M5 22l6-8 4 5 4-7 8 10" fill="none" stroke="#F5C85B" stroke-width="2" stroke-linejoin="round"/><circle cx="23" cy="9" r="2.5" fill="#F6F1E3"/><path d="M9 25h14" stroke="#F6F1E3" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>拓麻像素工坊——PS</strong>
+        <span>自制人物 · 离线像素创作</span>
+      </div>
+    </div>
+
+    <div class="workspace-switch" id="workspaceSwitch" role="tablist" aria-label="工作区">
+      <button class="ws-btn active" data-ws="designer" role="tab" data-t="wsDesigner">自制人物</button>
+      <button class="ws-btn" data-ws="classic" role="tab" data-t="wsClassic">经典画布</button>
+    </div>
+
+    <div class="spec-switcher" id="specSwitcher" role="tablist" aria-label="资源类型"></div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="undoBtn" title="撤销 (Ctrl+Z)" aria-label="撤销">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 7H5V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7a8 8 0 1 1-1 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="redoBtn" title="重做 (Ctrl+Shift+Z)" aria-label="重做">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 7h4V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 7a8 8 0 1 0 1 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <span class="divider"></span>
+      <label class="toggle" title="显示网格">
+        <input type="checkbox" id="gridToggle" checked>
+        <span class="toggle-track"><span class="toggle-dot"></span></span>
+        <span class="toggle-label" data-t="grid">网格</span>
+      </label>
+      <div class="zoom-control">
+        <button class="icon-btn small" id="zoomOut" title="缩小" aria-label="缩小">−</button>
+        <span id="zoomLabel">8×</span>
+        <button class="icon-btn small" id="zoomIn" title="放大" aria-label="放大">+</button>
+      </div>
+      <span class="divider"></span>
+      <button class="stash-btn" id="manualStashBtn" title="将当前画板（经典画布 / 自制人物）暂存到浏览器，刷新后自动恢复（Ctrl+S）；每 5 分钟也会自动暂存">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 4h11l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 4v6h8V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>暂存画板</span>
+      </button>
+      <button class="rom-import-btn" id="importRomBtn" title="导入 P's 主机或芯片的素材文件，导入后自动套用素材模板">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 4h11l5 5v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 4v5h5M12 12v6m-3-3l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>导入 PS ROM</span>
+      </button>
+      <input type="file" id="romFileInput" accept=".bin,.rom,application/octet-stream" hidden>
+      <button class="wipe-btn" id="wipeLocalBtn" title="清空全部本地模板与暂存缓存，刷新后回到空白状态">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>清空本地数据</span>
+      </button>
+      <button class="text-btn" id="helpBtn" title="帮助">?</button>
+      <button class="text-btn" id="langBtn" title="Switch to English" aria-label="Switch to English" data-no-i18n="1">EN</button>
+    </div>
+  </header>
+
+  <!-- ===== Main workspace ===== -->
+  <main class="workspace" id="classicWorkspace" hidden>
+
+    <!-- Left toolbar -->
+    <aside class="toolbar" id="toolbar" aria-label="绘制工具"></aside>
+
+    <!-- Center canvas stage -->
+    <section class="stage" id="classicStage">
+      <div class="stage-head">
+        <div class="doc-title">
+          <input id="docName" type="text" value="拓麻新作" aria-label="作品名称" spellcheck="false">
+          <label class="item-name-field" title="只填游戏内要显示的名字，须为假名/英文/数字/空格等可显示字符，≤9 字">显示名 <input id="itemName" type="text" aria-label="显示名称" spellcheck="false" maxlength="21"></label>
+          <span class="spec-badge" id="specBadge">128 × 72</span>
+          <button type="button" class="spec-pick-btn classic-pick-btn" id="classicPickTplBtn" title="从已导入的 PS ROM 中重新选择当前素材模板">选模板</button>
+        </div>
+        <div class="frames-strip" id="framesStrip"></div>
+      </div>
+      <div class="canvas-scroll" id="canvasScroll">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="pixCanvas" width="128" height="72"></canvas>
+        </div>
+      </div>
+      <div class="stage-hint" data-t="stageHint">左键绘制 · 右键取色 · 把图片拖到下方帧缩略图导入（可选缩小/拉伸/平铺）· 滚轮缩放时按住 Ctrl</div>
+    </section>
+
+    <!-- Right palette -->
+    <aside class="sidebar" id="sidebar">
+      <div class="panel clothes-preview-panel" id="clothesPreviewPanel" hidden>
+        <div class="panel-head">
+          <h2 id="clothesPreviewTitle">服饰试穿预览</h2>
+          <span class="panel-sub" id="clothesPreviewSub">—</span>
+        </div>
+        <div class="clothes-preview-wrap">
+          <canvas id="clothesPreviewCanvas" width="128" height="88"></canvas>
+        </div>
+        <div class="clothes-preview-row">
+          <select id="clothesPreviewAnim" aria-label="试穿动画"></select>
+          <span class="clothes-preview-char" id="clothesPreviewCharLabel">—</span>
+        </div>
+        <div class="clothes-preview-note" id="clothesPreviewNote">载入衣服资源后预览</div>
+        <button type="button" class="clothes-preview-match" id="clothesPreviewMatch" hidden></button>
+        <div class="ds-anim-builtin-grid clothes-preview-grid" id="clothesPreviewGrid"></div>
+      </div>
+      <div class="panel palette-panel">
+        <div class="panel-head">
+          <h2 data-t="palette">调色板</h2>
+          <span class="panel-sub" id="paletteSub">15 色 + 透明</span>
+        </div>
+        <label class="preset-picker">
+          <span data-t="palettePreset">预设方案</span>
+          <select id="palettePreset" aria-label="调色板预设方案"></select>
+        </label>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div class="palette-hint" data-t="paletteHint">单击选色 · 双击编辑颜色</div>
+        <div class="color-editor" id="colorEditor">
+          <label class="color-editor-row">
+            <span data-t="currentColor">当前颜色</span>
+            <span class="color-preview" id="colorPreview"></span>
+            <input type="color" id="colorPicker" value="#ff8fb1" aria-label="选择颜色">
+          </label>
+          <label class="color-editor-row hex-row">
+            <span>HEX</span>
+            <input type="text" id="colorHex" value="#ff8fb1" maxlength="7" spellcheck="false" aria-label="十六进制色值">
+          </label>
+        </div>
+      </div>
+
+      <div class="panel attr-panel" id="attrPanel" hidden></div>
+
+      <div class="panel accessory-offset-panel" id="accessoryOffsetPanel" hidden></div>
+
+      <div class="panel info-panel">
+        <div class="panel-head"><h2 data-t="info">信息</h2></div>
+        <dl class="info-list">
+          <div><dt data-t="cursor">坐标</dt><dd id="cursorPos">—</dd></div>
+          <div><dt data-t="spec">规格</dt><dd id="specInfo">—</dd></div>
+          <div><dt data-t="colorsUsed">已用颜色</dt><dd id="colorsUsed">—</dd></div>
+          <div><dt data-t="saved">自动保存</dt><dd id="saveState">—</dd></div>
+        </dl>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===== 自制人物 workspace ===== -->
+  <main class="workspace vdp-workspace" id="designerWorkspace">
+    <aside class="vdp-tree-panel ds-left">
+      <div class="vdp-panel-head">
+        <h2>自制人物模板 · 9 项</h2>
+      </div>
+      <div class="ds-tpl-switch" id="dsTplSwitch" role="group" aria-label="人物模板" hidden>
+        <button type="button" class="ds-tpl-btn" id="dsTplBtn" aria-pressed="false" title="按所选人物加载对应的带衣服 / 不带衣服模板">选择人物加载模板</button>
+      </div>
+      <div class="ds-cats" id="dsCats" hidden></div>
+      <div class="ds-empty-note" id="dsEmptyNote">导入主机素材后，点击上方「选择人物加载模板」选择人物，自动载入对应的带衣服 / 不带衣服模板：人物 / 食物 / 零食 / 玩具 / 饰品 / 壁纸 / 导航栏背景 / 按钮图标 / 下载图标。食物、零食、玩具、饰品、壁纸都支持新增 / 删除记录；食物、零食、玩具均按记录单独指定变身。也可直接导入现成的人物模板替换当前内容。</div>
+    </aside>
+
+    <section class="stage vdp-stage">
+      <header class="stage-head vdp-stage-head">
+        <div class="doc-title">
+          <span id="dsTitle">自制人物</span>
+          <span class="vdp-badge" id="dsBadge">—</span>
+        </div>
+        <div class="vdp-head-tools">
+          <div class="vdp-toolbar" id="dsToolbar" role="toolbar" aria-label="绘制工具"></div>
+          <span class="vdp-cursor" id="dsCursor"></span>
+        </div>
+      </header>
+
+      <div class="vdp-stage-body">
+        <div class="vdp-empty" id="dsEmptyMain">
+          <div class="vdp-empty-card">
+            <div class="vdp-empty-icon">⊞</div>
+            <h3>自制人物 · 人物模板</h3>
+            <p>导入主机素材后，点击左侧「选择人物加载模板」选择人物，自动载入对应的带衣服 / 不带衣服模板：单人物 + 食物 + 零食 + 玩具 + 饰品 + 壁纸 + 导航栏背景 + 按钮图标 + 下载图标。<br>
+              也可把一份 <b>自制人物模板文件</b> 拖进来（或点底部「导入模板」选文件）替换当前内容：</p>
+            <p class="ds-empty-tags">人物（角色 · 成人立绘 · 服装 A/B）· 食物 3 帧 · 零食 3 帧 · 玩具动画帧 · 饰品（3 小 + 1 大）· 壁纸 128×72 · 导航栏背景 128×28 · 按钮图标 10 个 · 下载图标 24×24</p>
+            <p class="vdp-empty-hint">也可以把模板文件直接拖到窗口任意位置替换当前内容，载入后把普通图片拖到左侧某个素材缩略图即可导入到该素材。</p>
+          </div>
+        </div>
+        <div class="vdp-canvas-scroll" id="dsCanvasScroll" hidden>
+          <div class="vdp-canvas-wrap">
+            <canvas id="dsCanvas" width="30" height="36"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <footer class="vdp-stage-foot">
+        <span class="vdp-stage-hint" id="dsStageHint" hidden></span>
+        <span class="vdp-canvas-info" id="dsCanvasInfo">—</span>
+      </footer>
+    </section>
+
+    <aside class="sidebar vdp-panel ds-right">
+      <div class="panel vdp-anim-panel">
+        <div class="panel-head"><h2>人物动画预览</h2><span class="panel-sub" id="dsAnimSub">—</span></div>
+        <div class="vdp-anim-wrap">
+          <canvas id="dsAnimCanvas" width="128" height="128"></canvas>
+          <div class="ds-anim-hits" id="dsAnimHits"></div>
+          <div class="ds-anim-acc-drag" id="dsAnimAccDrag" hidden><span class="ds-anim-acc-tag"></span></div>
+          <div class="ds-anim-empty" id="dsAnimEmpty">
+            <svg class="ds-anim-empty-art" viewBox="0 0 128 128" role="img" aria-label="人物动画预览占位图" shape-rendering="crispEdges">
+              <rect width="128" height="128" fill="#FBF7F2"/>
+              <rect x="5" y="5" width="118" height="118" rx="8" fill="none" stroke="#E8DDD3" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="16" y="104" width="96" height="6" fill="#F0E3D6"/>
+              <rect x="42" y="108" width="44" height="5" fill="#E7D4C3"/>
+              <g>
+                <rect x="62" y="17" width="4" height="8" fill="#D98CA5"/>
+                <rect x="58" y="12" width="12" height="4" fill="#F7C948"/>
+                <rect x="62" y="8" width="4" height="12" fill="#F7C948"/>
+                <rect x="45" y="27" width="38" height="6" fill="#C96686"/>
+                <rect x="41" y="31" width="46" height="34" fill="#C96686"/>
+                <rect x="45" y="33" width="38" height="30" fill="#F59CB7"/>
+                <rect x="49" y="35" width="6" height="5" fill="#FFC2D4"/>
+                <rect x="47" y="41" width="34" height="22" fill="#FFF4E2"/>
+                <rect x="52" y="48" width="4" height="5" fill="#3D3340"/>
+                <rect x="72" y="48" width="4" height="5" fill="#3D3340"/>
+                <rect x="50" y="55" width="5" height="2" fill="#F7A8BE"/>
+                <rect x="73" y="55" width="5" height="2" fill="#F7A8BE"/>
+                <rect x="63" y="57" width="2" height="2" fill="#B85C77"/>
+                <rect x="48" y="65" width="32" height="6" fill="#C96686"/>
+                <rect x="44" y="69" width="40" height="24" fill="#C96686"/>
+                <rect x="48" y="71" width="32" height="20" fill="#F59CB7"/>
+                <rect x="56" y="73" width="16" height="14" fill="#FFF4E2"/>
+                <rect x="60" y="77" width="8" height="6" fill="#FFD9E4"/>
+                <rect x="46" y="91" width="10" height="6" fill="#B85C77"/>
+                <rect x="72" y="91" width="10" height="6" fill="#B85C77"/>
+                <rect x="48" y="67" width="4" height="10" fill="#F59CB7"/>
+                <rect x="76" y="67" width="4" height="10" fill="#F59CB7"/>
+              </g>
+              <g fill="#8CC9E8">
+                <rect x="22" y="34" width="2" height="6"/><rect x="20" y="36" width="6" height="2"/>
+                <rect x="102" y="58" width="2" height="6"/><rect x="100" y="60" width="6" height="2"/>
+              </g>
+              <g fill="#F7C948">
+                <rect x="98" y="30" width="2" height="5"/><rect x="96.5" y="31.5" width="5" height="2"/>
+                <rect x="26" y="72" width="2" height="4"/><rect x="25" y="73" width="4" height="2"/>
+              </g>
+            </svg>
+            <div class="ds-anim-empty-title">等待载入模板</div>
+            <div class="ds-anim-empty-sub">导入 PS ROM 或载入 VDP 模板后<br>可在这里试穿和预览人物动画</div>
+          </div>
+        </div>
+        <div class="ds-anim-controls">
+          <button type="button" class="btn ghost ds-anim-play" id="dsAnimPlay" aria-pressed="true" title="播放 / 暂停动画" disabled>暂停</button>
+          <select id="dsAnimSelect" class="ds-anim-select" aria-label="动画预设" disabled></select>
+          <select id="dsAnimSpeed" class="ds-anim-speed" aria-label="播放速度">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <label class="ds-anim-check" id="dsAnimClothesLabel"><input type="checkbox" id="dsAnimClothes" checked disabled><span>显示服装</span></label>
+        </div>
+        <div class="ds-anim-model-row">
+          <span class="ds-anim-model-label">模特</span>
+          <select id="dsAnimSource" class="ds-anim-select" aria-label="预览角色来源" disabled>
+            <option value="template">当前模板（自制人物）</option>
+            <option value="builtin">可选角色</option>
+          </select>
+        </div>
+        <div class="ds-anim-builtin-grid" id="dsAnimBuiltinGrid" hidden></div>
+        <div class="ds-anim-meta" id="dsAnimMeta">载入模板后播放</div>
+      </div>
+      <div class="panel accessory-offset-panel" id="dsAccessoryOffsetPanel" hidden></div>
+      <div class="panel" id="dsRecordAttrPanel" hidden>
+        <div class="panel-head"><h2>记录属性</h2><span class="panel-sub" id="dsRecType">—</span></div>
+        <div class="vdp-form">
+          <label>选择记录<select id="dsRecSelect" class="ds-anim-select" aria-label="选择要编辑属性的记录"></select></label>
+          <label>显示名<input id="dsRecName" type="text" spellcheck="false" maxlength="9" placeholder="大写字母与空格"></label>
+          <label>价格 G<input id="dsRecPrice" type="number" min="0" max="65535" step="1" inputmode="numeric"></label>
+          <div class="ds-rec-presets" id="dsRecPresets"></div>
+          <div class="ds-rec-pair">
+            <label>饱腹<input id="dsRecHunger" type="number" min="0" max="6" step="1" inputmode="numeric"></label>
+            <label>心情<input id="dsRecMood" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+          </div>
+          <div class="ds-rec-guts-title">五项成长属性（各 0–9）</div>
+          <div class="ds-rec-guts" id="dsRecGuts">
+            <label>智力<input type="number" data-guts="intelligence" min="0" max="9" step="1" inputmode="numeric"></label>
+            <label>风格<input type="number" data-guts="style" min="0" max="9" step="1" inputmode="numeric"></label>
+            <label>魅力<input type="number" data-guts="charisma" min="0" max="9" step="1" inputmode="numeric"></label>
+            <label>美食<input type="number" data-guts="gourmet" min="0" max="9" step="1" inputmode="numeric"></label>
+            <label>力量<input type="number" data-guts="strength" min="0" max="9" step="1" inputmode="numeric"></label>
+          </div>
+          <div class="ds-export-note">显示名请用大写字母与空格，长度不超过原有限制；导出时会自动完成保存所需处理，不会改变原有结构。</div>
+          <div class="ds-status" id="dsRecStatus"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>素材调色板</h2><span class="panel-sub" id="dsPaletteSub">—</span></div>
+        <div class="palette-grid vdp-palette-grid" id="dsPalette"></div>
+        <div class="palette-hint">统一透明 + 15 色：第 1 格为透明，缺省颜色以白色占位，可点选后自行改色</div>
+        <div class="ds-color-row">
+          <span class="ds-color-preview" id="dsColorPreview"></span>
+          <input type="color" id="dsColorPicker" value="#ff8fb1" aria-label="调色板颜色">
+          <input type="text" id="dsColorHex" maxlength="7" spellcheck="false" aria-label="色值">
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>作品信息</h2><span class="panel-sub">128×72 预览</span></div>
+        <div class="vdp-form">
+          <label>作品名<input id="dsName" type="text" spellcheck="false" maxlength="21"></label>
+          <label id="dsIdLabel" hidden>内部编号<input id="dsId" type="text" spellcheck="false" maxlength="19"></label>
+          <label>显示名<input id="dsItemDisplay" type="text" spellcheck="false" maxlength="16" placeholder="游戏内显示的名字"></label>
+          <label>性别<select id="dsGender"><option value="0">男</option><option value="1">女</option></select></label>
+        </div>
+        <details class="vdp-texts" id="dsTextsDetails">
+          <summary>台词与角色名</summary>
+          <div class="vdp-form">
+            <label>角色名<input id="dsTxtName" type="text" spellcheck="false" maxlength="23" data-txt="name" placeholder="如 ichigotchi"></label>
+            <label>短路名<input id="dsTxtShortName" type="text" spellcheck="false" maxlength="13" data-txt="shortName" placeholder="如 ichigotch"></label>
+            <label>生日台词<input id="dsTxtBirthday" type="text" spellcheck="false" maxlength="23" data-txt="birthday"></label>
+            <label>求婚台词<input id="dsTxtProposal" type="text" spellcheck="false" maxlength="47" data-txt="proposal"></label>
+            <label>饿了/食物台词<input id="dsTxtHungry" type="text" spellcheck="false" maxlength="23" data-txt="hungry"></label>
+            <label>零食台词<input id="dsTxtSnack" type="text" spellcheck="false" maxlength="23" data-txt="snack"></label>
+            <label>玩台词<input id="dsTxtPlay" type="text" spellcheck="false" maxlength="23" data-txt="play"></label>
+            <label>装扮台词<input id="dsTxtDress" type="text" spellcheck="false" maxlength="23" data-txt="dress"></label>
+          </div>
+          <div class="ds-export-note">仅支持 a-z、空格、句点、音符 ♪；单段最多 23 字，求婚台词最多 47 字，短路名最多 13 字。部分卡片的长求婚台词与饿了台词共用一栏，此时饿了台词不可编辑；部分卡片的短路名不支持编辑，会自动置灰。</div>
+        </details>
+        <div class="ds-export-note">只更新修改过的素材，其余保持原样；打包前请在「饰品」中至少画 / 改 1 个素材（含选中饰品后调整饰品位置）。</div>
+        <div class="ds-status" id="dsStatus">等待载入模板</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===== Bottom bar ===== -->
+  <footer class="bottombar">
+    <div class="bottom-left classic-only">
+      <button class="btn ghost" id="importImageBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 15l4-4 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-t="importImage">导入参考图</span>
+      </button>
+      <input type="file" id="imageFileInput" accept="image/*" multiple hidden>
+      <label class="import-fit-picker" title="拖入 / 导入普通图片时的缩放方式（第一次导入时也可直接选择）">
+        <span>导入缩放</span>
+        <select id="importFitSelect" aria-label="导入图片缩放方式">
+          <option value="shrink" selected>缩小</option>
+          <option value="fill">拉伸</option>
+          <option value="tile">平铺</option>
+        </select>
+      </label>
+      <button class="btn ghost" id="importResourceBtn" hidden title="导入真实壁纸/食物/零食/饰品/衣服资源 JPG：壁纸 1 帧，食物/零食拆成 3 帧，饰品拆成 4 帧（含 44×30 展示块），衣服拆成 4 套 28 块">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 15l4-4 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-t="importResource">导入资源 JPG</span>
+      </button>
+      <input type="file" id="resourceFileInput" accept=".jpg,.jpeg,image/jpeg" hidden>
+    </div>
+    <div class="bottom-left vdp-only">
+      <button class="btn ghost" id="dsImportRefBtn" title="导入参考图到当前画板（按图片取 16 色；小于画板按原尺寸居中贴入不缩放，大于画板等比裁切填满）">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 15l4-4 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>导入参考图</span>
+      </button>
+      <input type="file" id="dsRefFileInput" accept="image/*" hidden>
+      <button class="btn ghost" id="dsImportBtn" hidden title="导入一份现成的人物模板替换当前内容">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 15l4-4 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>导入模板</span>
+      </button>
+      <button class="btn ghost" id="dsResetTplBtn" title="重置为当前模板初始内容">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>重置</span>
+      </button>
+      <input type="file" id="dsFileInput" accept=".jpg,.jpeg,image/jpeg" hidden>
+    </div>
+    <div class="status-msg" id="statusMsg">就绪</div>
+    <div class="bottom-right classic-only">
+      <button class="btn ghost" id="exportFrameBtn" title="把当前帧导出为普通 PNG 图片（透明背景，原始像素尺寸）">
+        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13l2.5 2.5L14 11l4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>导出单帧 PNG</span>
+      </button>
+      <button class="btn ghost" id="exportAllFramesBtn" hidden title="多帧资源：一键导出全部帧 PNG，打包为 ZIP">
+        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="4" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h10v11H8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>导出全部帧</span>
+      </button>
+      <button class="btn accent" id="exportResourceBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-t="exportResource">导出资源 JPG</span>
+      </button>
+    </div>
+    <div class="bottom-right vdp-only">
+      <button class="btn ghost" id="dsExportFrameBtn" title="把当前素材导出为普通 PNG 图片（透明背景，原始像素尺寸）">
+        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13l2.5 2.5L14 11l4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>导出单帧 PNG</span>
+      </button>
+      <button class="btn ghost" id="dsExportAllFramesBtn" hidden title="一键导出所有素材 PNG，打包为 ZIP">
+        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="4" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h10v11H8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>导出全部素材</span>
+      </button>
+      <button class="btn accent" id="dsExportBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>生成 JPG</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- Help modal -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="helpClose" aria-label="关闭">×</button>
+    <h2>拓麻像素工坊——PS · 使用说明</h2>
+    <div id="helpContent"></div>
+  </div>
+</div>
+
+<!-- First-time import fit chooser -->
+<div class="modal" id="importFitModal" hidden>
+  <div class="modal-card import-fit-modal">
+    <button class="modal-close" id="importFitClose" aria-label="关闭">×</button>
+    <h2>选择图片导入方式</h2>
+    <p class="import-fit-lead">第一次导入图片，请选择如何放进画板；之后沿用该方式，也可随时在底部「导入缩放」切换。</p>
+    <div class="import-fit-options">
+      <button type="button" class="import-fit-opt" data-fit="shrink">
+        <svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="14" y="8" width="20" height="16" rx="1" fill="currentColor" opacity=".75"/></svg>
+        <strong>缩小</strong>
+        <span>等比缩小到画板内，不裁剪、不放大，留白透明</span>
+      </button>
+      <button type="button" class="import-fit-opt" data-fit="fill">
+        <svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="40" height="24" rx="1" fill="currentColor" opacity=".75"/></svg>
+        <strong>拉伸</strong>
+        <span>拉伸填满整个画板，不保持原比例</span>
+      </button>
+      <button type="button" class="import-fit-opt" data-fit="tile">
+        <svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="4" width="19" height="11" fill="currentColor" opacity=".75"/><rect x="25" y="4" width="19" height="11" fill="currentColor" opacity=".75"/><rect x="4" y="17" width="19" height="11" fill="currentColor" opacity=".75"/><rect x="25" y="17" width="19" height="11" fill="currentColor" opacity=".75"/></svg>
+        <strong>平铺</strong>
+        <span>按原图像素尺寸重复平铺填满画板</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Slot colour editor popover -->
+<div class="color-popover" id="colorPopover" hidden>
+  <div class="cp-head">
+    <span data-t="editSlotColor">编辑颜色</span>
+    <span class="cp-slot" id="cpSlot">1</span>
+    <button class="cp-close" id="cpClose" aria-label="关闭">×</button>
+  </div>
+  <div class="cp-body">
+    <input type="color" id="cpPicker" value="#ffffff" aria-label="选择颜色">
+    <label class="cp-hex-row">
+      <span>HEX</span>
+      <input type="text" id="cpHex" value="#ffffff" maxlength="7" spellcheck="false" aria-label="十六进制色值">
+    </label>
+  </div>
+  <div class="cp-quick" id="cpQuick"></div>
+  <div class="cp-foot"><button class="btn primary small" id="cpDone" data-t="done">完成</button></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>__JS_SPECS_JS__</script>
+<script>__JS_DOCUMENT_JS__</script>
+<script>__JS_PALETTE_JS__</script>
+<script>__JS_CANVAS_JS__</script>
+<script>__JS_TOOLS_JS__</script>
+<script>__JS_QUANTIZE_JS__</script>
+<script>__JS_ITEM_IMPORT_JS__</script>
+<script>__JS_CLASSIC_TEMPLATE_DATA_JS__</script>
+<script>__JS_PERSONA_PERSONA_FORMAT_JS__</script>
+<script>__JS_PERSONA_PERSONA_RLE_JS__</script>
+<script>__JS_PERSONA_PERSONA_HEADER_TEXT_JS__</script>
+<script>__JS_PERSONA_GLYPH_TABLE_JS__</script>
+<script>__JS_PERSONA_PERSONA_ITEM_TEXT_JS__</script>
+<script>__JS_PERSONA_PERSONA_ARCHIVE_JS__</script>
+<script>__JS_PERSONA_PERSONA_RECORD_ATTRS_JS__</script>
+<script>__JS_PERSONA_PERSONA_PALETTE16_JS__</script>
+<script>__JS_PERSONA_PERSONA_TEMPLATE_DATA_JS__</script>
+<script>__JS_PERSONA_PERSONA_BUILTIN_CHARACTER_DATA_JS__</script>
+<script>__JS_PROJECT_JS__</script>
+<script>__JS_ZIP_JS__</script>
+<script>__JS_EXPORTERS_PREVIEW_JPG_JS__</script>
+<script>__JS_ATTRS_JS__</script>
+<script>__JS_SPRITE_ENCODER_JS__</script>
+<script>__JS_PERSONA_PERSONA_RECORD_BUILDER_JS__</script>
+<script>__JS_EXPORTERS_RESOURCE_JPG_JS__</script>
+<script>__JS_PERSONA_PERSONA_CHARACTER_ANIM_JS__</script>
+<script>__JS_PERSONA_PERSONA_DESIGNER_JS__</script>
+<script>__JS_PS_ROM_IMPORTER_JS__</script>
+<script>__JS_I18N_TABLE_JS__</script>
+<script>__JS_I18N_JS__</script>
+<script>__JS_ATTR_PANEL_JS__</script>
+<script>__JS_ACCESSORY_OFFSET_PANEL_JS__</script>
+<script>__JS_APP_JS__</script>
+</body>
+</html>
