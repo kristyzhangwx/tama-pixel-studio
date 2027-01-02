@@ -13,7 +13,8 @@
   - **默认语言跟随浏览器环境**：未手动选择过时，读取 `navigator.languages[0]` / `navigator.language`，`zh`、`zh-*`、`zh_*` 使用中文，其余语言使用英文；自动判定不写入本地存储，只有点击切换按钮后才持久化到 `localStorage['tama-pixel-studio.lang']`。
   - 修复选区提示文案在切换语言后丢失默认文本的问题（改用 `PS.i18n.originalText()` 记录原文）。
 - **使用注意提示**：README 顶部与页面帮助弹窗新增风险提示——生成的自制人物尚未经过充分测试，可能存在丢失存档或死机的风险，请谨慎使用（中英文均已覆盖）。
-- **英文版 README**：新增 `README.en.md`，中英文 README 顶部互相链接。
+- **双语 README**：默认 `README.md` 为英文版，中文版为 `README.zh.md`，两者顶部互相链接；英文版补全了使用注意、构建验证（含 `tests/i18n-check.js`）与目录结构说明。
+- **界面截图更新**：`assets/preview/designer-screenshot.png` 与 `app-screenshot.png` 重新截取（1600×900），展示最新顶栏（暂存画板 / 清空本地数据 / 语言切换）、9 项自制人物素材与 5 个经典画布规格页签。
 - **i18n 自动化自检**：新增 `tests/i18n-check.js`（词表完整性 + 动态规则样例 + 无头 Chrome 真实界面遍历），`node tests/i18n-check.js` 48 项断言全部通过。
 
 ### 其他（v1.1.0 之后）

@@ -1,170 +1,169 @@
-简体中文 | [English](README.en.md)
+English | [简体中文](README.zh.md)
 
-# 拓麻像素工坊 · Tama Pixel Studio（PS 人物自制工具）
+# Tama Pixel Studio · 拓麻像素工坊 (PS Custom Content Editor)
 
-> 一款**纯离线、单文件**的拓麻歌子 P's（Tamagotchi P's）自制人物与像素素材创作平台。
-> 打开一个 HTML 即可绘制自制人物、食物、零食、玩具、饰品、房间壁纸与服装，导出 P's 可安装的 TAMAGO 资源文件。无需安装、无需联网、不上传任何数据。
+> A **fully offline, single-file** pixel-art creation platform for Tamagotchi P's custom characters and assets.
+> Open one HTML file to draw custom characters, food, snacks, toys, accessories, room wallpapers and clothes, then export TAMAGO resource files installable on a P's. No installation, no network connection, no data uploads.
 
-> **⚠️ 使用注意**：生成的自制人物尚未经过充分测试，可能存在**丢失存档**或**死机**的风险，请谨慎使用，并提前备份设备存档与重要数据。
+> **⚠️ Caution**: generated custom characters have not been fully tested and may cause **save data loss** or **device freezes**. Please use with caution and back up your device save data and important data in advance.
 
-![自制人物工作区](assets/preview/designer-screenshot.png)
+![Character Studio workspace](assets/preview/designer-screenshot.png)
 
-![主界面](assets/preview/app-screenshot.png)
-
-
----
-
-## 主要用途
-
-本项目面向想给**拓麻歌子 P's** 制作原创内容的玩家与像素画爱好者，用来设计可以传进机器的自制人物与道具素材：
-
-- **自制人物（核心）**：以一份 P's 主机 ROM 或芯片 ROM 为基础，制作一整套「自制人物卡」——包含角色动画帧、成人立绘、服装 A/B、食物、零食、玩具动画帧、饰品、房间壁纸、导航栏背景、10 个按钮图标与下载图标，并可编辑角色名、台词、显示名、价格与饱腹 / 心情 / 五项成长属性。支持新增 / 删除食物、零食、玩具、饰品、壁纸记录（含空白模板帧），并可逐条指定食物 / 零食 / 玩具变身目标。最终导出为 **TAMAGO VDP JPG 人物模板文件**（128×72 预览图 + 安装记录），可用于上传生成下载码或导入真机 / 兼容模拟器。
-- **经典画布**：单独绘制 P's 的 5 类资源——房间壁纸（128×72）、食物（3 帧 24×24）、点心（3 帧 24×24）、饰品（3 小 + 1 大）、服装（4 套 × 28 块），导出为 **资源 JPG**，携带道具属性，可上传生成下载码后传进 P's。
-
-**需要清楚的边界**：
-
-- 这是一个**素材编辑器**，不是模拟器，也不是 ROM 烧录器；导出的是资源文件，传输 / 烧录需借助 P's 下载码或相应工具完成。
-- 仓库**不内置任何 ROM、官方角色或原厂美术**，也不附带第三方图片；所有图案由用户导入自己的 PS ROM 后在浏览器本地解析生成，或自行绘制。
-- 所有解析、编码、导出都在本机浏览器完成，页面不联网、不上传 ROM 或作品数据。
+![Main interface](assets/preview/app-screenshot.png)
 
 ---
 
-## 核心特性
+## What it is for
 
-- **单文件离线运行**：`dist/TamaPixelStudio.html` 内联全部 CSS/JS，双击即可在 Chrome / Edge / Firefox 中使用，也可部署为 GitHub Pages 在线版。
-- **空白启动，无内置美术**：首次打开画布为空，不预置任何人物模板或角色；导入 PS ROM 后按所选人物自动匹配骨架。
-- **导入 PS ROM 自动生成模板**：本地解析 P's 8MB 主机 ROM 或 256KB 芯片 ROM 的裸 4bpp + BGR565 精灵块（无需解密），提取角色动画、食物、零食、玩具、饰品、衣服、壁纸、导航栏与菜单图标，可自由挑选模板。
-- **带衣服 / 不带衣服双骨架**：根据角色在 ROM 元数据中的默认服装指针，自动匹配「带衣服（44 槽位，服装 A/B 独立）」或「不带衣服（37 槽位，衣服画入角色帧）」模板。
-- **完整的像素编辑与预览**：画笔 / 橡皮 / 填充 / 吸管 / 框选 / 移动 / 翻转 / 复制粘贴 / 撤销重做、多帧动画、人物动画实时试穿预览、16 色（透明 + 15 色）调色板与 20 套预设、图片导入自动量化、PNG / ZIP / 资源 JPG 导出。
-- **画板暂存与刷新恢复**：支持手动暂存（`Ctrl/Cmd+S`）与自动暂存，刷新页面后恢复上次工作区、像素、调色板、饰品坐标、文本、记录属性与新增 / 删除记录；「清空本地数据」可一键回到空白状态。
+This project is aimed at players and pixel artists who want to create original content for the **Tamagotchi P's**, designing custom characters and item assets that can be sent to the device:
+
+- **Character Studio (core)**: start from a P's console ROM or chip ROM and build a complete "custom character card" — character animation frames, adult portraits, clothes A/B, food, snacks, toy animation frames, accessories, room wallpaper, navbar background, 10 button icons and a download icon. You can edit the character name, lines, display name, price, hunger / mood / five growth attributes. Add or delete food, snack, toy, accessory and wallpaper records (including blank template frames), and assign transform targets per food / snack / toy record. Export as a **TAMAGO VDP JPG character template file** (128×72 preview image + installation records), ready to be uploaded for download codes or imported into a real device / compatible emulator.
+- **Classic Canvas**: draw the 5 P's asset types individually — room wallpaper (128×72), food (3 frames, 24×24), snack (3 frames, 24×24), accessory (3 small + 1 large), clothes (4 sets × 28 blocks) — and export them as **item JPGs** carrying item attributes, ready to upload for download codes and send to a P's.
+
+**Clear boundaries**:
+
+- This is an **asset editor**, not an emulator and not a ROM flasher. It exports resource files; transfer / flashing must be done with P's download codes or other compatible tools.
+- The repository **ships no ROM, official characters or first-party art**, and no third-party images. Every graphic is either parsed locally in the browser from a PS ROM you import, or drawn by you.
+- All parsing, encoding and exporting happen locally in your browser. The page never connects to the network and never uploads ROMs or artwork data.
 
 ---
 
-## 使用介绍
+## Key features
 
-### 1. 打开工具
+- **Single-file offline app**: `dist/TamaPixelStudio.html` inlines all CSS/JS; double-click to use it in Chrome / Edge / Firefox, or deploy it as a GitHub Pages site.
+- **Blank start, no built-in art**: the canvas is empty on first launch, with no bundled character templates or characters; after importing a PS ROM, the matching skeleton is chosen automatically for the character you pick.
+- **Automatic template generation from PS ROM import**: parses raw 4bpp + BGR565 sprite blocks from an 8 MB P's console ROM or 256 KB chip ROM locally (no decryption needed), extracting character animations, food, snacks, toys, accessories, clothes, wallpapers, navbar backgrounds and menu icons, from which templates can be freely chosen.
+- **Dual skeletons with / without clothes**: based on the character's default clothing pointer in ROM metadata, automatically matches either the "with clothes" (44 slots, clothes A/B separate) or "without clothes" (37 slots, clothes drawn into character frames) template.
+- **Complete pixel editing and preview**: pen / eraser / fill / eyedropper / marquee / move / flip / copy-paste / undo-redo, multi-frame animation, live character dress-up animation preview, 16-colour palette (transparent + 15 colours) with 20 presets, automatic image import quantisation, PNG / ZIP / item JPG export.
+- **Board stash and refresh recovery**: manual stash (`Ctrl/Cmd+S`) and auto-stash restore the last workspace, pixels, palette, accessory offsets, text, record attributes and added / deleted records after a page refresh; "Clear local data" resets everything back to blank in one click.
 
-任选其一：
+---
 
-- **在线版**：将本仓库 Settings → Pages → Source 设为 **GitHub Actions**，推送 `main` 后由 `.github/workflows/pages.yml` 自动构建并部署（首页即 `TamaPixelStudio.html`）。
-- **本地单文件**：运行 `node build.js` 生成 `dist/TamaPixelStudio.html`，用浏览器直接打开；或从 Releases 下载已构建好的单文件成品。
+## Usage guide
 
-首次打开默认进入「**自制人物**」空白工作区，顶部可切换「自制人物 / 经典画布」。
+### 1. Open the tool
 
-### 2. 导入你的 PS ROM（推荐第一步）
+Pick either option:
 
-点击顶栏橙色「**导入 PS ROM**」，选择一份 P's 主机 ROM（`8MB .bin`）或芯片 ROM（`256KB .bin`）：
+- **Online version**: set this repository's Settings → Pages → Source to **GitHub Actions**. Pushing to `main` builds and deploys automatically via `.github/workflows/pages.yml` (the landing page is `TamaPixelStudio.html`).
+- **Local single file**: run `node build.js` to generate `dist/TamaPixelStudio.html` and open it directly in a browser; or download the prebuilt single-file release from Releases.
 
-- 浏览器本地扫描并解析素材，自动生成 5 类经典画布模板与人物角色表；**自制人物不会自动载入**，需下一步自己挑人物。
-- 导入后，各资源类型旁会出现「**选模板**」按钮，可在已解析的素材中重新挑选（导航栏背景与按钮图标按固件主题成对同步）。
-- 只缓存真正载入过画布的模板；顶栏「清空本地数据」可清除全部本地缓存并回到空白。
+On first launch it opens the blank "**Character Studio**" workspace; the top tabs switch between "Character Studio / Classic Canvas".
 
-> 请自行准备合法拥有的 ROM 文件，本仓库不提供任何 ROM。
+### 2. Import your PS ROM (recommended first step)
 
-### 3. 制作自制人物（主流程）
+Click the orange "**Import PS ROM**" button in the top bar and choose a P's console ROM (`8 MB .bin`) or chip ROM (`256 KB .bin`):
 
-1. 在「**自制人物**」工作区，点击左侧唯一入口「**选择人物加载模板**」，从人物列表中选一个角色。工具会依据其默认服装信息自动载入对应的「带衣服（44 槽）」或「不带衣服（37 槽）」模板。
-2. 左侧「自制人物模板 · 9 项」中点击素材缩略图逐块编辑：人物（角色帧 / 成人立绘 / 服装帧）、食物、零食、玩具、饰品、壁纸、导航栏背景、按钮图标、下载图标。
-   - 可直接把普通图片拖到左侧某个缩略图导入到该素材；把一份现成的人物模板 JPG 拖到页面任意位置可替换当前模板。
-   - **逐记录指定变身**：食物（类别 4，路线 `81 01 01`）、零食（类别 5，路线 `81 01 02`）、玩具（类别 6，路线 `81 04 01`）记录均按分组展示，每条记录标题旁都有独立的「指定变身」按钮（含新增记录）；同一时间只高亮当前目标，其他记录按钮置灰，导出时写回角色块 `+0x2A`（0=食物 / 1=零食 / 2=玩具）与 `+0x2C=目标记录 ID`（思春期累计使用 3 次触发变身，见 `docs/research/vdp-status.md` §125）。重新载入卡片或恢复草稿时按类型与记录 ID 回显并高亮对应记录。
-   - **玩具动画帧**：类别 6 玩具记录按分组展示，保留每条记录的原始帧尺寸与全部非空帧。
-   - **新增 / 删除记录**：食物 / 零食 / 玩具 / 饰品 / 壁纸分类头可点「+ 新增」创建一条空白记录（食物、零食 3×24×24，玩具 1×32×30，饰品 3×30×20 + 1×44×30，壁纸 1×128×72），即使当前卡没有任何该类记录也可创建；新记录立即进入素材列表和「记录属性」面板，导出时自动生成合法记录并插入记录链，更新类别计数、链长度、记录长度与校验和。壁纸同样按记录分组展示，可逐条管理并编辑名称 / 价格 / 成长属性。每条记录标题栏（含已有记录与新增记录）都提供「删除」按钮（位于「指定变身」按钮前）：删除新增记录会直接从待写入列表移除；删除已有记录会在导出重建记录链时跳过该记录并同步减少类别计数、链长度与校验和。删除正被指定为变身目标的记录时会同时清空变身目标，若原卡角色块本身引用了该记录则导出时一并清空变身字段；草稿暂存同样保留删除状态。
-   - **下载图标**：安装 / 下载卡片时，固件会显示内置的蓝色天空背景，并把卡片内这张 24×24 图标横向重复成一排从天而降；编辑它即可替换这一排图案（小麻美卡里是一排飞镖）。带图标槽的卡可直接改；骨架预留空槽可绘制 / 拖图后导出时写入；没有前导区的旧卡显示缺失提示。
-   - 点选人物素材（角色帧 / 成人立绘 / 服装帧）编辑时，人物动画预览会自动暂停并直接显示该素材对应的那一帧；点「播放」恢复动画循环。
-   - 右侧「人物动画预览」可播放 / 暂停、切换动画预设与速度、开关服装显示、切换预览模特。
-3. 在右侧填写作品信息（作品名、内部编号、显示名、**性别 男/女**）、台词与角色名（折叠项）、记录属性（显示名 / 价格 / 饱腹 / 心情 / 五项成长属性）与饰品位置表；食物 / 零食 / 玩具均按具体记录分别「指定变身」。
-   - **内部编号**为固定格式 `idn_O<6位数字>_01`，自动生成（中间 6 位取时间戳前 6 位，每次载入都不同），界面不显示、无需填写；载入的卡若已是该格式编号则保留原值（单品道具卡模式仍显示可编辑编号）。
-   - **性别**写回角色块 `+0x06`（0=男 / 1=女），是固件变身判定的硬门：自制角色的性别必须与宠物性别一致才能在思春期→成人时变身（见 `docs/research/evolution-game-logic.md`）。载入模板时自动从卡片读取当前性别回填。
-4. 点击底栏「**生成 JPG**」，得到 `<作品名>.jpg` —— 即包含 128×72 预览图与 TAMAGO 安装记录的 P's 人物模板文件。
-   - 打包前需在「饰品」中至少绘制 / 修改 1 个素材（含选中饰品后调整饰品位置），或新增记录，或修改卡内文本 / 显示名 / 记录属性 / 指定变身 / 性别。
-   - 只写回修改过的素材块，其余槽位保持原样，并自动重算记录校验和。
+- The browser scans and parses assets locally, generating 5 classic canvas templates and the character roster; **Character Studio does not load a template automatically** — pick a character yourself in the next step.
+- After importing, a "**Pick template**" button appears next to each asset type so you can re-pick from the parsed assets (navbar background and button icons sync in pairs per firmware theme).
+- Only templates actually loaded onto a canvas are cached; "Clear local data" in the top bar clears all local caches and returns to blank.
 
-### 4. 经典画布：单独制作食物 / 零食 / 饰品 / 壁纸 / 衣服
+> Please prepare a ROM file you legally own; this repository provides no ROMs.
 
-切换到「**经典画布**」，顶部选择资源类型（壁纸 / 食物 / 零食 / 饰品 / 衣服），通过「选模板」套用已导入 ROM 的素材，或从空白开始绘制：
+### 3. Make a custom character (main workflow)
 
-- 多帧资源可用帧条切换当前帧、按「播放」预览动画；食物 / 零食为 3 帧，饰品为 3 基础帧 + 1 展示块，衣服为 4 套 × 7 块。
-- 右侧可调道具属性（价格、饱腹度、心情值、五项成长属性）与饰品位置表；导入 ROM 后还提供服饰 / 饰品试穿预览。
-- 点击底栏「**导出资源 JPG**」，得到可上传生成下载码、传进 P's 的资源文件（壁纸 / 食物 / 零食 / 饰品 / 衣服已支持真实编码并携带属性；其余类型导出为通用图片格式）。
+1. In the "**Character Studio**" workspace, click the only entry on the left, "**Choose a character to load a template**", and pick a character from the list. The tool loads the matching "with clothes (44 slots)" or "without clothes (37 slots)" template based on its default clothing info.
+2. Under "Character Studio template · 9 items" on the left, click an asset thumbnail to edit block by block: character (character frames / adult portraits / clothes frames), food, snack, toy, accessory, wallpaper, navbar background, button icons, download icon.
+   - You can drop a plain image onto a thumbnail on the left to import it into that asset; drop an existing character template JPG anywhere on the page to replace the current template.
+   - **Per-record transform targets**: food (category 4, route `81 01 01`), snack (category 5, route `81 01 02`) and toy (category 6, route `81 04 01`) records are shown in groups. Each record header has its own "Set transform target" button (including newly added records); only the current target is highlighted while other buttons are disabled. On export, the character block `+0x2A` (0=food / 1=snack / 2=toy) and `+0x2C=target record ID` are written back (three uses during adolescence trigger the transform; see `docs/research/vdp-status.md` §125). Reloading a card or restoring a draft restores and highlights the matching record by type and record ID.
+   - **Toy animation frames**: category 6 toy records are shown in groups, preserving each record's original frame sizes and all non-empty frames.
+   - **Add / delete records**: the food / snack / toy / accessory / wallpaper category headers offer "+ Add" to create a blank record (food and snack 3×24×24, toy 1×32×30, accessory 3×30×20 + 1×44×30, wallpaper 1×128×72), even when the current card has no records of that type. New records immediately appear in the asset list and "Record attributes" panel; on export a valid record is generated and inserted into the record chain, updating category counts, chain length, record length and checksum. Wallpapers are also grouped by record and can be managed individually with name / price / growth attributes. Every record header (existing and new) has a "Delete" button (before the "Set transform target" button): deleting a new record removes it from the pending list; deleting an existing record skips it when rebuilding the record chain on export and reduces category counts, chain length and checksum accordingly. Deleting a record that is set as a transform target also clears the transform target; if the original card's character block references that record, the transform fields are cleared on export as well. Draft stash also preserves deletion state.
+   - **Download icon**: when installing / downloading a card, the firmware shows the built-in blue sky background and tiles this 24×24 icon horizontally into a row falling from the sky; editing it replaces that row (in the Memetchi card it is a row of darts). Cards with an icon slot can edit it directly; blank slots reserved in skeletons can be drawn / dropped and are written on export; old cards without a leading section show a missing-slot notice.
+   - When you select a character asset (character frame / adult portrait / clothes frame) to edit, the character animation preview automatically pauses and shows the exact frame of that asset; click "Play" to resume the animation loop.
+   - The "Character animation preview" on the right offers play / pause, animation preset and speed selection, a clothes visibility toggle and preview model switching.
+3. Fill in the work info on the right (work name, internal ID, display name, **gender male/female**), lines and character name (collapsible), record attributes (display name / price / hunger / mood / five growth attributes) and accessory offset table; food / snack / toy each have their own per-record "Set transform target".
+   - The **internal ID** has the fixed format `idn_O<6 digits>_01` and is generated automatically (the 6 digits come from the first 6 digits of a timestamp and differ on every load). It is not shown in the UI and needs no input; if a loaded card already has an ID in this format, the original value is kept (single-item card mode still shows an editable ID).
+   - **Gender** is written to character block `+0x06` (0=male / 1=female) and is a hard gate for firmware transform logic: a custom character's gender must match the pet's gender to transform from adolescence to adulthood (see `docs/research/evolution-game-logic.md`). Loading a template reads the current gender from the card automatically.
+4. Click "**Generate JPG**" in the bottom bar to get `<work name>.jpg` — the P's character template file containing the 128×72 preview image and TAMAGO installation records.
+   - Before packing, you must draw / modify at least one asset in "Accessory" (including adjusting the accessory offset after selecting it), or add a record, or modify card text / display name / record attributes / transform target / gender.
+   - Only modified asset blocks are written back; other slots stay untouched, and record checksums are recalculated automatically.
 
-### 5. 绘制工具与快捷键
+### 4. Classic Canvas: make food / snack / accessory / wallpaper / clothes separately
 
-| 操作 | 快捷键 / 说明 |
+Switch to "**Classic Canvas**", choose an asset type at the top (Wallpaper / Food / Snack / Accessory / Clothes), apply imported ROM assets via "Pick template", or start drawing from blank:
+
+- Multi-frame assets can switch the current frame via the frame strip and preview animation via "Play"; food / snack have 3 frames, accessory has 3 base frames + 1 display block, clothes have 4 sets × 7 blocks.
+- On the right you can adjust item attributes (price, hunger, mood, five growth attributes) and the accessory offset table; after importing a ROM, clothes / accessory try-on previews are also available.
+- Click "**Export item JPG**" in the bottom bar to get a resource file that can be uploaded for download codes and sent to a P's (wallpaper / food / snack / accessory / clothes support real encoding with attributes; other types export as a generic image format).
+
+### 5. Drawing tools and shortcuts
+
+| Action | Shortcut / notes |
 | --- | --- |
-| 画笔 / 橡皮 / 填充 / 吸管 / 框选 | `B` / `E` / `G` / `I` / `M` |
-| 左右翻转 / 上下翻转 | `H` / `V`（有选区时只翻转选区） |
-| 绘制 / 取色 | 左键绘制，右键在任意工具下取色 |
-| 撤销 / 重做 | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z`（或 `Ctrl/Cmd+Y`），50 步 |
-| 选区平移 | 方向键 1px，`Shift` + 方向键 4px |
-| 复制 / 剪切 / 粘贴 / 全选 / 删除 / 取消选区 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` / `Ctrl+A` / `Delete` / `Esc` |
-| 缩放 / 网格 | `Ctrl` + 滚轮缩放，顶栏开关网格 |
-| 暂存画板 | `Ctrl/Cmd+S`（编辑后也会自动暂存，每 5 分钟定时暂存） |
+| Pen / Eraser / Fill / Eyedropper / Marquee | `B` / `E` / `G` / `I` / `M` |
+| Flip horizontal / vertical | `H` / `V` (flips only the selection when one exists) |
+| Draw / pick colour | Left-click to draw, right-click to pick a colour with any tool |
+| Undo / Redo | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` (or `Ctrl/Cmd+Y`), 50 steps |
+| Move selection | Arrow keys 1 px, `Shift` + arrows 4 px |
+| Copy / Cut / Paste / Select all / Delete / Deselect | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` / `Ctrl+A` / `Delete` / `Esc` |
+| Zoom / Grid | `Ctrl` + mouse wheel to zoom, grid toggle in the top bar |
+| Stash board | `Ctrl/Cmd+S` (also auto-stashes after edits, and every 5 minutes) |
 
-调色板为「透明 + 15 色」共 16 槽，索引 0 锁定透明；单击选色、双击编辑色值（HEX / 取色器），内置「拓麻经典」等 20 套预设。
+The palette has 16 slots ("transparent + 15 colours"), index 0 locked to transparent; click to pick, double-click to edit a colour (HEX / colour picker), with 20 built-in presets such as "Tama Classic".
 
-### 6. 导出文件一览
+### 6. Export files at a glance
 
-| 入口 | 产出 | 用途 |
+| Entry | Output | Purpose |
 | --- | --- | --- |
-| 自制人物「生成 JPG」 | `<作品名>.jpg` | 128×72 预览 + TAMAGO VDP 安装记录，P's 人物模板文件 |
-| 自制人物「导出单帧 PNG」 /「导出全部素材」 | 单块 PNG / `*_all_blocks.zip` | 通用像素素材备份与分享 |
-| 经典画布「导出资源 JPG」 | `DL_iDNS_<显示名>.jpg` | P's 资源文件，可上传生成下载码 / 传进机器 |
-| 经典画布「导出单帧 PNG」 /「导出全部帧」 | 单帧 PNG / `*_all_frames.zip` | 通用图片素材 |
+| Character Studio "Generate JPG" | `<work name>.jpg` | 128×72 preview + TAMAGO VDP installation records; P's character template file |
+| Character Studio "Export single-frame PNG" / "Export all assets" | Single-block PNG / `*_all_blocks.zip` | Generic pixel asset backup and sharing |
+| Classic Canvas "Export item JPG" | `DL_iDNS_<display name>.jpg` | P's item file, uploadable for download codes / sending to a device |
+| Classic Canvas "Export single-frame PNG" / "Export all frames" | Single-frame PNG / `*_all_frames.zip` | Generic image assets |
 
 ---
 
-## 从源码构建与验证
+## Building and verifying from source
 
-需要 Node.js（构建与测试）与 Python 3 + Pillow（仅重新生成素材时需要）。
+Requires Node.js (build and tests) and Python 3 + Pillow (only when regenerating assets).
 
 ```bash
-node build.js                    # 内联 CSS/JS，输出 dist/TamaPixelStudio.html 并检查全部脚本语法
-node tests/smoke.js              # headless Chrome 端到端冒烟测试（需本机 Chrome）
-node tests/rom-smoke.js [ps.bin] # PS ROM 导入端到端检查
-node tests/i18n-check.js         # 中英双语切换自检（词表 + 真实界面遍历）
+node build.js                    # inline CSS/JS, output dist/TamaPixelStudio.html and check syntax of all scripts
+node tests/smoke.js              # headless Chrome end-to-end smoke test (needs local Chrome)
+node tests/rom-smoke.js [ps.bin] # PS ROM import end-to-end check
+node tests/i18n-check.js         # Chinese/English i18n self-check (table + real UI traversal)
 ```
 
-重新生成内置素材与模板：
+Regenerate built-in assets and templates:
 
 ```bash
-python3 tools/gen_tama_assets.py   # 生成 assets/tama-sprites.json（仅经典画布素材）与预览图
-node tools/build_tama_templates.js # 打包经典画布 5 类模板 + 自制人物 2 张空白骨架并校验自检
-node build.js                      # 重新构建单文件
+python3 tools/gen_tama_assets.py   # generate assets/tama-sprites.json (classic canvas only) and previews
+node tools/build_tama_templates.js # pack 5 classic canvas templates + 2 blank Character Studio skeletons with self-checks
+node build.js                      # rebuild the single file
 ```
 
 ---
 
-## 目录结构
+## Project layout
 
-| 路径 | 说明 |
+| Path | Description |
 | --- | --- |
-| `dist/TamaPixelStudio.html` | 构建产物：单文件离线成品（由 `node build.js` 或 CI 生成，仓库同时随附已构建版本） |
-| `CHANGELOG.md` | 更新日志：各版本变更记录 |
-| `RELEASE.md` | 当前版本发布说明 |
-| `README.en.md` | 英文版 README |
-| `src/` | 纯前端源码：画布引擎、调色板、经典画布、自制人物、导入导出、i18n |
-| `src/ps-rom-importer.js` | 浏览器端 PS ROM 解析、模板候选与双骨架替换 |
-| `src/persona/` | VDP 格式、RLE / 记录、角色动画与自制人物设计器 |
-| `src/exporters/` | 资源 JPG 与预览图编码器 |
-| `tools/` | 经典画布像素生成器、调色板库与模板打包器 |
-| `assets/preview/` | 界面截图 |
-| `assets/persona-skeletons/` | 自制人物空白骨架（带衣服 / 不带衣服，无角色美术） |
-| `tests/` | 浏览器端到端冒烟测试与 ROM 导入测试 |
+| `dist/TamaPixelStudio.html` | Build output: single-file offline app (generated by `node build.js` or CI; a built copy is also committed) |
+| `CHANGELOG.md` | Changelog: notable changes per version |
+| `RELEASE.md` | Release notes for the current version |
+| `README.zh.md` | Chinese README |
+| `src/` | Pure front-end source: canvas engine, palette, classic canvas, character studio, import/export, i18n |
+| `src/ps-rom-importer.js` | Browser-side PS ROM parsing, template candidates and dual-skeleton replacement |
+| `src/persona/` | VDP format, RLE / records, character animation and Character Studio designer |
+| `src/exporters/` | Item JPG and preview image encoders |
+| `tools/` | Classic canvas pixel generator, palette library and template packer |
+| `assets/preview/` | UI screenshots |
+| `assets/persona-skeletons/` | Blank Character Studio skeletons (with clothes / without clothes, no character art) |
+| `tests/` | Browser end-to-end smoke tests, ROM import tests and i18n self-check |
 
 ---
 
-## 素材与版权声明
+## Assets and copyright notice
 
-- 经典画布的内置模板、调色板与主题文案为原创生成，不含任何官方芯片 ROM、原厂角色或第三方图片。
-- 自制人物不内置旧主题角色、角色图鉴或模板美术，仅保留空白骨架结构；用户导入的 PS ROM 数据只在浏览器本地解析与替换，仓库不附带任何 ROM。
-- 拓麻歌子 / Tamagotchi P's 为万代南梦宫（Bandai Namco）的商标，本工具为玩家社区自发制作的第三方同人工具，与官方无隶属关系。
+- The built-in classic canvas templates, palettes and theme text are originally generated and contain no official chip ROM, first-party characters or third-party images.
+- Character Studio ships no old-theme characters, character gallery or template art; only blank skeleton structures are kept. PS ROM data imported by users is parsed and replaced locally in the browser only, and no ROM is included in the repository.
+- Tamagotchi P's is a trademark of Bandai Namco. This tool is a third-party fan-made tool from the player community and is not affiliated with or endorsed by the official brand.
 
-## 致谢
+## Contributing
 
-欢迎 Issue 与 PR：新增原创素材、改进像素绘制算法、补充文案与测试都可以。
+Issues and PRs are welcome: new original assets, improved pixel algorithms, copywriting fixes and tests are all appreciated.
 
 ## License
 
-[MIT](LICENSE) —— 自由使用、修改与分享，保留版权声明即可。
+[MIT](LICENSE) — free to use, modify and share, keeping the copyright notice.
 
-各版本更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+See [CHANGELOG.md](CHANGELOG.md) for the change history of each version.
