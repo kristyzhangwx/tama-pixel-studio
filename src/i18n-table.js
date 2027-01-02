@@ -349,6 +349,13 @@
     "也可把一份": "You can also drop a",
     "素材调色板": "Asset palette",
     "导入参考图": "Import reference image",
+    "导入素材包": "Import asset pack",
+    "多选素材图片，按尺寸与文件名自动匹配到左侧素材；导入后可拖拽缩略图交换位置": "Select multiple asset images to auto-match them to the assets on the left by size and file name; drag thumbnails to swap positions after import",
+    "请先载入模板或 VDP JPG 再导入素材包": "Load a template or VDP JPG before importing an asset pack",
+    "所选文件不是图片，支持 PNG / JPG / WebP / GIF / BMP": "Selected files are not images; PNG / JPG / WebP / GIF / BMP are supported",
+    "素材包批量导入 · 缩略图拖拽换位": "Batch asset-pack import · drag thumbnails to swap",
+    "「自制人物」底部「导入素材包」可一次多选图片（也可把多张图片直接拖进自制人物工作区），按图片尺寸与文件名自动匹配到左侧素材（支持「角色帧01」「食物帧02」「壁纸01」「按钮03」「服装套1A1」等命名）；尺寸或命名对不上的图片会跳过并提示。": "Click “Import asset pack” at the bottom of Character Studio to select several images at once (or drop multiple images directly into the Character Studio workspace); they are auto-matched to the assets on the left by image size and file name (names such as character frame 01, food frame 02, wallpaper 01, button 03 or outfit set 1 A1 are supported). Images whose size or name does not match are skipped with a notice.",
+    "在左侧素材缩略图上按住拖动到另一张缩略图，可交换两张图片的位置（要求尺寸与色数相同）。": "Press and drag a thumbnail on the left onto another thumbnail to swap the two images' positions (requires the same size and colour count).",
     "导出全部帧": "Export all frames",
     "服装套装组": "Outfit set group",
     "导航栏背景": "Nav bar background",
@@ -908,6 +915,13 @@
   rule(/^按钮 (\d+)$/, 'Button $1');
 
   // ---- persona-designer records & status ----
+  // asset pack import / thumbnail drag swap
+  rule(/^已按尺寸和命名导入 (\d+) 个素材$/, 'Imported $1 assets by size and name');
+  rule(/^已按尺寸和命名导入 (\d+) 个素材，跳过 (\d+) 个（尺寸或命名不匹配）$/, 'Imported $1 assets by size and name; skipped $2 (size or name mismatch)');
+  rule(/^已按尺寸和命名导入 (\d+) 个素材，跳过 (\d+) 个（尺寸或命名不匹配）：(.+)$/, 'Imported $1 assets by size and name; skipped $2 (size or name mismatch): $3');
+  rule(/^没有匹配到任何素材（共 (\d+) 张）：请检查图片尺寸与命名$/, 'No assets matched (out of $1 images): check image sizes and file names');
+  rule(/^已交换「(.+)」与「(.+)」的位置$/, function (m, a, b) { return 'Swapped positions of “' + tr(a) + '” and “' + tr(b) + '”'; });
+  rule(/^无法交换「(.+)」与「(.+)」：尺寸或色数不一致$/, function (m, a, b) { return 'Cannot swap “' + tr(a) + '” and “' + tr(b) + '”: size or colour count differs'; });
   rule(/^已保留自制人物当前绘制的 (\d+) 个素材，未套用导入模板$/, 'Kept $1 edited Character Studio assets; imported template not applied');
   rule(/^切换人物模板会丢弃当前已修改的 (\d+) 个素材，继续？$/, 'Switching character templates discards $1 modified assets. Continue?');
   rule(/^切换模板会丢弃当前已修改的 (\d+) 个素材，继续？$/, 'Switching templates discards $1 modified assets. Continue?');

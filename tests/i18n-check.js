@@ -72,6 +72,11 @@ const dynamicSamples = [
   '5 类 · 3 个候选 · 点缩略图即刻替换该模块', '记录属性写回失败：bad（该记录保持原样）',
   '已导出当前素材 PNG（30×20）', '已生成 my.jpg', '名字「ABC」含不支持的字符：请用假名/英文/数字/空格等可显示字符改名',
   '角色2服装帧 A 30×12', '指定变身写回失败：未找到 食物（ID 0x1A） 目标记录（保持原样）',
+  '已按尺寸和命名导入 3 个素材', '已按尺寸和命名导入 3 个素材，跳过 1 个（尺寸或命名不匹配）',
+  '已按尺寸和命名导入 3 个素材，跳过 1 个（尺寸或命名不匹配）：x.png',
+  '没有匹配到任何素材（共 3 张）：请检查图片尺寸与命名',
+  '已交换「角色帧01」与「角色帧02」的位置', '无法交换「角色帧01」与「食物帧01」：尺寸或色数不一致',
+  '请先载入模板或 VDP JPG 再导入素材包', '所选文件不是图片，支持 PNG / JPG / WebP / GIF / BMP',
 ];
 const dynLeft = dynamicSamples.filter(s => CJK.test(i18n.translate(s)));
 ok(dynLeft.length === 0, 'dynamic samples translate without leftover CJK' + (dynLeft.length ? ': ' + dynLeft.slice(0, 5).join(' | ') : ''));

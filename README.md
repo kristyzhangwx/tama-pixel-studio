@@ -65,6 +65,7 @@ Click the orange "**Import PS ROM**" button in the top bar and choose a P's cons
 1. In the "**Character Studio**" workspace, click the only entry on the left, "**Choose a character to load a template**", and pick a character from the list. The tool loads the matching "with clothes (44 slots)" or "without clothes (37 slots)" template based on its default clothing info.
 2. Under "Character Studio template · 9 items" on the left, click an asset thumbnail to edit block by block: character (character frames / adult portraits / clothes frames), food, snack, toy, accessory, wallpaper, navbar background, button icons, download icon.
    - You can drop a plain image onto a thumbnail on the left to import it into that asset; drop an existing character template JPG anywhere on the page to replace the current template.
+   - **Asset-pack import & thumbnail swap**: click "**Import asset pack**" at the bottom (or drop several images directly into the Character Studio workspace) to select multiple images at once. They are auto-matched to the assets on the left by image size and file name — names such as `角色帧01` / `character_frame_01`, `食物帧02` / `food_frame_02`, `壁纸01`, `button_03`, `顶部横幅` / `top_banner`, `配饰大`, `服装套1A1`, exported-pack names like `001_角色帧03.png` and names with size suffixes like `壁纸01_128x72.png` are supported; unmatched images are skipped and reported in the status bar. Drag one thumbnail onto another to swap the two images' positions (requires the same size and colour count); both slots are marked modified and written on export.
    - **Per-record transform targets**: food (category 4, route `81 01 01`), snack (category 5, route `81 01 02`) and toy (category 6, route `81 04 01`) records are shown in groups. Each record header has its own "Set transform target" button (including newly added records); only the current target is highlighted while other buttons are disabled. On export, the character block `+0x2A` (0=food / 1=snack / 2=toy) and `+0x2C=target record ID` are written back (three uses during adolescence trigger the transform; see `docs/research/vdp-status.md` §125). Reloading a card or restoring a draft restores and highlights the matching record by type and record ID.
    - **Toy animation frames**: category 6 toy records are shown in groups, preserving each record's original frame sizes and all non-empty frames.
    - **Add / delete records**: the food / snack / toy / accessory / wallpaper category headers offer "+ Add" to create a blank record (food and snack 3×24×24, toy 1×32×30, accessory 3×30×20 + 1×44×30, wallpaper 1×128×72), even when the current card has no records of that type. New records immediately appear in the asset list and "Record attributes" panel; on export a valid record is generated and inserted into the record chain, updating category counts, chain length, record length and checksum. Wallpapers are also grouped by record and can be managed individually with name / price / growth attributes. Every record header (existing and new) has a "Delete" button (before the "Set transform target" button): deleting a new record removes it from the pending list; deleting an existing record skips it when rebuilding the record chain on export and reduces category counts, chain length and checksum accordingly. Deleting a record that is set as a transform target also clears the transform target; if the original card's character block references that record, the transform fields are cleared on export as well. Draft stash also preserves deletion state.
@@ -121,6 +122,7 @@ node build.js                    # inline CSS/JS, output dist/TamaPixelStudio.ht
 node tests/smoke.js              # headless Chrome end-to-end smoke test (needs local Chrome)
 node tests/rom-smoke.js [ps.bin] # PS ROM import end-to-end check
 node tests/i18n-check.js         # Chinese/English i18n self-check (table + real UI traversal)
+node tests/designer-pack.js      # asset-pack auto-match import & thumbnail drag-swap end-to-end test (needs PS ROM)
 ```
 
 Regenerate built-in assets and templates:
@@ -148,7 +150,7 @@ node build.js                      # rebuild the single file
 | `tools/` | Classic canvas pixel generator, palette library and template packer |
 | `assets/preview/` | UI screenshots |
 | `assets/persona-skeletons/` | Blank Character Studio skeletons (with clothes / without clothes, no character art) |
-| `tests/` | Browser end-to-end smoke tests, ROM import tests and i18n self-check |
+| `tests/` | Browser end-to-end smoke tests, ROM import tests, i18n self-check and asset-pack import / thumbnail swap tests |
 
 ---
 

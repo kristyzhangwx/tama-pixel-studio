@@ -1180,6 +1180,10 @@ body.ws-atelier #vdpWorkspace { display: none !important; }
 .ds-thumb { padding: 4px; border: 1.5px solid var(--line); border-radius: 9px; background: #F4EFE8; cursor: pointer; display: grid; place-items: center; transition: transform .12s, border-color .12s, box-shadow .12s; }
 .ds-thumb:hover { transform: translateY(-2px); border-color: #F2B8C8; }
 .ds-thumb.active { border-color: var(--pink); box-shadow: 0 0 0 2px rgba(255,143,177,.3); background: #FFF1F5; }
+.ds-thumb[draggable="true"] { cursor: grab; }
+.ds-thumb[draggable="true"]:active { cursor: grabbing; }
+.ds-thumb.swap-dragging { opacity: .4; }
+.ds-thumb.swap-hover { border-color: var(--pink); background: #FFE3EC; box-shadow: 0 0 0 3px rgba(255,143,177,.45); transform: translateY(-2px); }
 .ds-thumb canvas { display: block; image-rendering: pixelated; }
 
 .ds-color-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
@@ -1673,6 +1677,11 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
         <span>导入参考图</span>
       </button>
       <input type="file" id="dsRefFileInput" accept="image/*" hidden>
+      <button class="btn ghost" id="dsImportPackBtn" title="多选素材图片，按尺寸与文件名自动匹配到左侧素材；导入后可拖拽缩略图交换位置">
+        <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="4" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="8" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 17h8m-3-3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>导入素材包</span>
+      </button>
+      <input type="file" id="dsPackFileInput" accept="image/*" multiple hidden>
       <button class="btn ghost" id="dsImportBtn" hidden title="导入一份现成的人物模板替换当前内容">
         <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 15l4-4 4 4 3-3 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         <span>导入模板</span>
@@ -8949,6 +8958,7 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
     cats: [],
     current: -1,
     wallIndex: -1,
+    thumbDrag: null,
     doc: null,
     view: null,
     tools: null,
@@ -9182,6 +9192,14 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
       if (f) importReferenceImage(f);
       e.target.value = '';
     });
+    if ($('dsImportPackBtn')) $('dsImportPackBtn').addEventListener('click', () => $('dsPackFileInput').click());
+    if ($('dsPackFileInput')) {
+      $('dsPackFileInput').addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (files && files.length) importAssetPack(files);
+        e.target.value = '';
+      });
+    }
     $('dsImportBtn').hidden = !isDebug();
     $('dsImportBtn').addEventListener('click', () => $('dsFileInput').click());
     if ($('dsResetTplBtn')) {
@@ -9258,18 +9276,21 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
         setDropHover(t && t.closest ? t.closest('#dsCats .ds-thumb') : null);
       };
       ['dragenter', 'dragover'].forEach((ev) => ws.addEventListener(ev, (e) => {
+        if (state.thumbDrag != null) return;
         e.preventDefault();
         if (!ws.classList.contains('dragging')) ws.classList.add('dragging');
         setDropActive();
         updateDropHover(e);
       }));
       ['dragleave', 'dragend'].forEach((ev) => ws.addEventListener(ev, (e) => {
+        if (state.thumbDrag != null) return;
         e.preventDefault();
         if (ev === 'dragleave' && e.relatedTarget && ws.contains(e.relatedTarget)) return;
         ws.classList.remove('dragging');
         clearDropActive();
       }));
       ws.addEventListener('drop', (e) => {
+        if (state.thumbDrag != null) { e.preventDefault(); clearThumbSwapState(); return; }
         e.preventDefault();
         ws.classList.remove('dragging');
         clearDropActive();
@@ -10806,7 +10827,49 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
     lab.textContent = b._short;
     btn.appendChild(lab);
     btn.addEventListener('click', () => selectBlock(b.i));
+    // 拖拽缩略图到另一张缩略图：交换两张图片的位置（要求尺寸与色数一致）
+    btn.draggable = true;
+    btn.addEventListener('dragstart', (e) => {
+      state.thumbDrag = b.i;
+      try {
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(b.i));
+        }
+      } catch (_) {}
+      btn.classList.add('swap-dragging');
+    });
+    btn.addEventListener('dragend', () => clearThumbSwapState());
+    btn.addEventListener('dragover', (e) => {
+      if (state.thumbDrag == null || state.thumbDrag === b.i) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'; } catch (_) {}
+      document.querySelectorAll('#dsCats .ds-thumb.swap-hover').forEach((el) => {
+        if (el !== btn) el.classList.remove('swap-hover');
+      });
+      btn.classList.add('swap-hover');
+    });
+    btn.addEventListener('dragleave', (e) => {
+      if (!btn.contains(e.relatedTarget)) btn.classList.remove('swap-hover');
+    });
+    btn.addEventListener('drop', (e) => {
+      if (state.thumbDrag == null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const src = state.thumbDrag;
+      clearThumbSwapState();
+      if (src !== b.i) swapBlockPositions(src, b.i);
+    });
     return btn;
+  }
+
+  function clearThumbSwapState() {
+    state.thumbDrag = null;
+    document.querySelectorAll('#dsCats .ds-thumb.swap-dragging, #dsCats .ds-thumb.swap-hover').forEach((el) => {
+      el.classList.remove('swap-dragging');
+      el.classList.remove('swap-hover');
+    });
   }
 
   function renderCatalog() {
@@ -11103,8 +11166,8 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
     notifyStashChange();
   }
 
-  // 拖入文件：VDP JPG 替换骨架；普通图片导入到落点所在的素材缩略图
-  // （多张从该素材起按序填入连续素材），而不是当前选中的素材。
+  // 拖入文件：VDP JPG 替换骨架；普通图片拖到左侧素材缩略图上按序导入连续素材，
+  // 拖到工作区其他位置则按尺寸与文件名自动匹配到素材（素材包批量导入）。
   async function handleDroppedFiles(fileList, dropTarget) {
     const isImg = (f) => /^image\//i.test(f.type || '') || /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name || '');
     const imgs = Array.from(fileList || []).filter(isImg);
@@ -11119,15 +11182,14 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
         if (parsed && parsed.ok) { loadFile(imgs[0]); return; }
       } catch (_) {}
     }
+    const thumb = dropTarget && dropTarget.closest ? dropTarget.closest('#dsCats .ds-thumb') : null;
+    if (!thumb) {
+      await importAssetPack(imgs);
+      return;
+    }
     if (!state.loaded || !state.blocks.length) {
       setStatus('请先载入模板或 VDP JPG 再导入参考图', 'err');
       if (hooks.toast) hooks.toast('请先载入模板或 VDP JPG 再导入参考图', 'err');
-      return;
-    }
-    const thumb = dropTarget && dropTarget.closest ? dropTarget.closest('#dsCats .ds-thumb') : null;
-    if (!thumb) {
-      setStatus('请把图片拖到左侧某个素材缩略图上导入', 'err');
-      if (hooks.toast) hooks.toast('请把图片拖到左侧某个素材缩略图上导入', 'err');
       return;
     }
     const start = Number(thumb.dataset.i);
@@ -11147,6 +11209,48 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
   // 导入参考图到当前画板：小于画板时原尺寸居中贴入（不拉伸/压缩），
   // 32×32 参考图即便略大于画板也按原尺寸居中贴入（边缘允许被裁一点，不缩放），
   // 其余大于画板时等比裁切填满；按图片自动取 16 色并降色。
+  async function applyImageToCurrentBlock(img, opts) {
+    const silent = !!(opts && opts.silent);
+    const block = state.blocks[state.current];
+    if (!block || !state.doc || !state.tools) return null;
+    const fitsInside = img.width <= block.w && img.height <= block.h;
+    const is32 = img.width === 32 && img.height === 32;
+    const clipped = !fitsInside && is32;
+    const rgba = PS.quantize.scaleImageToRGBA(img, block.w, block.h, clipped ? 'native-clip' : 'native');
+    const extracted = PS.quantize.extractPalette(rgba, 15);
+    const palette = [null].concat(extracted);
+    const indices = PS.quantize.quantizeToPalette(rgba, palette, {});
+    state.tools._pushHistory();
+    const maxSlot = Math.min(16, block.c);
+    for (let k = 1; k < maxSlot; k++) {
+      const hex = palette[k] || '#FFFFFF';
+      const rgb = hexToRgb(hex) || [255, 255, 255];
+      block.pal565[k] = rgbToV565(rgb[0], rgb[1], rgb[2]);
+      state.doc.palette[k] = hex;
+    }
+    state.doc.palette[0] = null;
+    const frame = state.doc.frames[state.doc.activeFrame];
+    for (let i = 0; i < frame.length; i++) {
+      const v = indices[i];
+      frame[i] = v > 0 && v < maxSlot ? v : 0;
+    }
+    block.paletteEdited = true;
+    state.view.render();
+    buildPalette();
+    updateColorEditor();
+    state.tools._commit();
+    const msg = '参考图已导入「' + (block._short || block._cat) + '」' +
+      (fitsInside ? '（原图 ' + img.width + '×' + img.height + ' 原尺寸居中贴入，不缩放）'
+        : (clipped ? '（原图 ' + img.width + '×' + img.height + ' 原尺寸居中贴入，超出画板部分已裁剪，不缩放）' : '')) +
+      '，按图片取 16 色并降色到 ' + block.w + '×' + block.h;
+    if (!silent) {
+      setStatus(msg);
+      if (hooks.toast) hooks.toast(msg, 'ok');
+    }
+    notifyStashChange();
+    return { fitsInside: fitsInside, clipped: clipped, msg: msg };
+  }
+
   async function importReferenceImage(file) {
     if (!file) return;
     const block = state.blocks[state.current];
@@ -11157,43 +11261,238 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
     }
     try {
       const img = await PS.quantize.loadImageFile(file);
-      const fitsInside = img.width <= block.w && img.height <= block.h;
-      const is32 = img.width === 32 && img.height === 32;
-      const clipped = !fitsInside && is32;
-      const rgba = PS.quantize.scaleImageToRGBA(img, block.w, block.h, clipped ? 'native-clip' : 'native');
-      const extracted = PS.quantize.extractPalette(rgba, 15);
-      const palette = [null].concat(extracted);
-      const indices = PS.quantize.quantizeToPalette(rgba, palette, {});
-      state.tools._pushHistory();
-      const maxSlot = Math.min(16, block.c);
-      for (let k = 1; k < maxSlot; k++) {
-        const hex = palette[k] || '#FFFFFF';
-        const rgb = hexToRgb(hex) || [255, 255, 255];
-        block.pal565[k] = rgbToV565(rgb[0], rgb[1], rgb[2]);
-        state.doc.palette[k] = hex;
-      }
-      state.doc.palette[0] = null;
-      const frame = state.doc.frames[state.doc.activeFrame];
-      for (let i = 0; i < frame.length; i++) {
-        const v = indices[i];
-        frame[i] = v > 0 && v < maxSlot ? v : 0;
-      }
-      block.paletteEdited = true;
-      state.view.render();
-      buildPalette();
-      updateColorEditor();
-      state.tools._commit();
-      const msg = '参考图已导入「' + (block._short || block._cat) + '」' +
-        (fitsInside ? '（原图 ' + img.width + '×' + img.height + ' 原尺寸居中贴入，不缩放）'
-          : (clipped ? '（原图 ' + img.width + '×' + img.height + ' 原尺寸居中贴入，超出画板部分已裁剪，不缩放）' : '')) +
-        '，按图片取 16 色并降色到 ' + block.w + '×' + block.h;
-      setStatus(msg);
-      if (hooks.toast) hooks.toast(msg, 'ok');
-      notifyStashChange();
+      await applyImageToCurrentBlock(img);
     } catch (err) {
       setStatus('参考图导入失败：' + err.message, 'err');
       if (hooks.toast) hooks.toast('参考图导入失败：' + err.message, 'err');
     }
+  }
+
+  // ---- 素材包批量导入：按尺寸与文件名自动匹配 ----
+  function packCompactName(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '');
+  }
+
+  // 从文件名推断目标分组 / 子类型 / 序号；尺寸标记（如 30x36、128×72）不参与序号匹配。
+  function parsePackFileName(fileName) {
+    const base = String(fileName || '').replace(/\\/g, '/').split('/').pop().replace(/\.[^.]+$/, '');
+    const cleaned = base.toLowerCase().replace(/\d+\s*[x×*]\s*\d+/g, ' ');
+    const compact = packCompactName(cleaned);
+    const nums = (cleaned.match(/\d+/g) || []).map(Number);
+    const has = function () {
+      for (let i = 0; i < arguments.length; i++) {
+        if (compact.indexOf(arguments[i]) >= 0) return true;
+      }
+      return false;
+    };
+    let group = '', role = '';
+    if (has('下载图标', '下载', 'download', 'dlicon')) {
+      group = 'downloadIcon'; role = 'download';
+    } else if (has('导航栏', '顶部横幅', '底部横幅', '横幅', 'navbar', 'banner', 'nav')) {
+      group = 'navbar';
+      if (has('顶部', 'top')) role = 'top';
+      else if (has('底部', 'bottom')) role = 'bottom';
+    } else if (has('服装套', '套装', 'clothesset', 'clotheset', 'outfit', 'suit')) {
+      group = 'clothes'; role = 'clothesSet';
+    } else if (has('成人立绘', '成人', 'adult', 'portrait')) {
+      group = 'character'; role = 'adult';
+    } else if (has('服装a', '服a', 'clothesa', 'clothea')) {
+      group = 'character'; role = 'clothesA';
+    } else if (has('服装b', '服b', 'clothesb', 'clotheb')) {
+      group = 'character'; role = 'clothesB';
+    } else if (has('饰品', '配饰', 'accessory', 'acc')) {
+      group = 'accessory';
+      if (has('大', 'big')) role = 'accBig';
+      else if (has('小', 'small')) role = 'accSmall';
+    } else if (has('壁纸', '房间', 'wallpaper', 'wall', 'room')) {
+      group = 'wall';
+    } else if (has('按钮', 'button', 'btn', '图标', 'icon')) {
+      group = 'button';
+    } else if (has('玩具', 'toy')) {
+      group = 'toy';
+    } else if (has('零食', '点心', 'snack', 'sweet')) {
+      group = 'snack';
+    } else if (has('食物', 'food')) {
+      group = 'food';
+    } else if (has('角色帧', '角色', '人物', 'character', 'char', 'frame')) {
+      group = 'character'; role = 'frame';
+    }
+    return { base: base, compact: compact, nums: nums, group: group, role: role };
+  }
+
+  function packBlockInfo(b) {
+    const label = String(b && (b._short || b._cat) || '');
+    const g = b ? b._group : '';
+    let role = '';
+    if (g === 'character') {
+      if (/^角色帧/.test(label)) role = 'frame';
+      else if (/^成人立绘/.test(label)) role = 'adult';
+      else if (/服A/.test(label)) role = 'clothesA';
+      else if (/服B/.test(label)) role = 'clothesB';
+    } else if (g === 'clothes') role = 'clothesSet';
+    else if (g === 'accessory') role = /大/.test(label) ? 'accBig' : 'accSmall';
+    else if (g === 'navbar') role = /顶部/.test(label) ? 'top' : 'bottom';
+    else if (g === 'downloadIcon') role = 'download';
+    const nums = (label.match(/\d+/g) || []).map(Number);
+    return { group: g, role: role, nums: nums, label: label, compactLabel: packCompactName(label) };
+  }
+
+  function scorePackBlock(info, hints) {
+    if (hints.group && info.group !== hints.group) return -1;
+    let score = 0;
+    if (hints.group) score += 40;
+    if (hints.role) {
+      if (info.role === hints.role) score += 30;
+      else if (info.role) score -= 15;
+      const strictRole = hints.role === 'accBig' || hints.role === 'accSmall' || hints.role === 'top' || hints.role === 'bottom';
+      if (strictRole && info.role && info.role !== hints.role) score -= 30;
+    }
+    if (info.compactLabel && hints.compact && hints.compact.indexOf(info.compactLabel) >= 0) score += 100;
+    if (hints.nums.length && info.nums.length) {
+      const hn = hints.nums, bn = info.nums;
+      const sameAll = hn.length === bn.length && hn.every(function (v, k) { return v === bn[k]; });
+      if (sameAll) score += 40;
+      else if (hn[hn.length - 1] === bn[bn.length - 1]) score += 25;
+      else {
+        const tail = hn.slice(hn.length - bn.length);
+        if (hn.length > bn.length && tail.join(',') === bn.join(',')) score += 30;
+        else score -= 5;
+      }
+    }
+    return score;
+  }
+
+  // 按图片尺寸过滤候选素材，再用文件名（分组词、子类型、序号、标签）打分选最佳；
+  // 文件名未识别出分组时退回按尺寸取第一个未占用素材。
+  function matchPackBlock(width, height, fileName, usedIdx) {
+    const hints = parsePackFileName(fileName);
+    const used = usedIdx || new Set();
+    let best = null, bestScore = -1;
+    for (const b of (state.blocks || [])) {
+      if (!b || used.has(b.i)) continue;
+      if (b.w !== width || b.h !== height) continue;
+      const s = scorePackBlock(packBlockInfo(b), hints);
+      if (s < 0) continue;
+      if (s > bestScore) { best = b; bestScore = s; }
+    }
+    return best ? { block: best, hints: hints, score: bestScore } : null;
+  }
+
+  // 多选素材包：读取每张图片的尺寸，按尺寸 + 文件名自动匹配左侧素材并批量导入；
+  // 匹配不到或解码失败的图片跳过并在状态栏提示。
+  async function importAssetPack(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return { imported: 0, skipped: 0 };
+    const isImg = (f) => /^image\//i.test(f.type || '') || /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name || '');
+    const imgs = files.filter(isImg);
+    if (!imgs.length) {
+      setStatus('所选文件不是图片，支持 PNG / JPG / WebP / GIF / BMP', 'err');
+      if (hooks.toast) hooks.toast('所选文件不是图片，支持 PNG / JPG / WebP / GIF / BMP', 'err');
+      return { imported: 0, skipped: files.length };
+    }
+    // 单个 JPG 且能按 VDP 模板解析时直接替换当前模板
+    if (imgs.length === 1 && /\.jpe?g$/i.test(imgs[0].name || '')) {
+      try {
+        const bytes = new Uint8Array(await imgs[0].arrayBuffer());
+        const parsed = PS.VdpFormat && PS.VdpFormat.parse(bytes);
+        if (parsed && parsed.ok) { loadFile(imgs[0]); return { imported: 0, skipped: 0, template: true }; }
+      } catch (_) {}
+    }
+    if (!state.loaded || !state.blocks.length) {
+      setStatus('请先载入模板或 VDP JPG 再导入素材包', 'err');
+      if (hooks.toast) hooks.toast('请先载入模板或 VDP JPG 再导入素材包', 'err');
+      return { imported: 0, skipped: imgs.length };
+    }
+    const used = new Set();
+    const pairs = [];
+    const skipped = [];
+    for (const file of imgs) {
+      let img;
+      try {
+        img = await PS.quantize.loadImageFile(file);
+      } catch (err) {
+        skipped.push(file.name || 'image');
+        continue;
+      }
+      const hit = matchPackBlock(img.naturalWidth || img.width, img.naturalHeight || img.height, file.name || '', used);
+      if (!hit) {
+        skipped.push(file.name || 'image');
+        continue;
+      }
+      used.add(hit.block.i);
+      pairs.push({ file: file, img: img, block: hit.block });
+    }
+    let okCount = 0;
+    for (const p of pairs) {
+      selectBlock(p.block.i);
+      try {
+        const res = await applyImageToCurrentBlock(p.img, { silent: true });
+        if (!res) { skipped.push(p.file.name || 'image'); continue; }
+        okCount++;
+      } catch (err) {
+        skipped.push(p.file.name || 'image');
+      }
+    }
+    if (okCount > 0 && pairs.length) selectBlock(pairs[0].block.i);
+    let msg;
+    if (okCount && skipped.length) {
+      msg = '已按尺寸和命名导入 ' + okCount + ' 个素材，跳过 ' + skipped.length + ' 个（尺寸或命名不匹配）';
+    } else if (okCount) {
+      msg = '已按尺寸和命名导入 ' + okCount + ' 个素材';
+    } else {
+      msg = '没有匹配到任何素材（共 ' + imgs.length + ' 张）：请检查图片尺寸与命名';
+    }
+    const statusMsg = (okCount && skipped.length) ? (msg + '：' + skipped.join('、')) : msg;
+    setStatus(statusMsg, okCount ? undefined : 'err');
+    if (hooks.toast) hooks.toast(msg, okCount ? 'ok' : 'err');
+    if (okCount) notifyStashChange();
+    return { imported: okCount, skipped: skipped.length };
+  }
+
+  // 拖拽缩略图交换位置：交换两块图片的像素与调色板（要求尺寸与色数一致），
+  // 槽位/记录结构不变；交换后两块均标记为已改，导出时写回。
+  function swapBlockPositions(i, j) {
+    const a = state.blocks[i], b = state.blocks[j];
+    if (!a || !b || a === b || !state.loaded) return false;
+    if (a.w !== b.w || a.h !== b.h || a.c !== b.c) {
+      const failMsg = '无法交换「' + (a._short || a._cat) + '」与「' + (b._short || b._cat) + '」：尺寸或色数不一致';
+      setStatus(failMsg, 'err');
+      if (hooks.toast) hooks.toast(failMsg, 'err');
+      return false;
+    }
+    if (state.current >= 0) syncDocToBlock(state.current);
+    const tmpPixels = new Uint8Array(a.pixels);
+    a.pixels.set(b.pixels);
+    b.pixels.set(tmpPixels);
+    const tmpPal = a.pal565.slice();
+    a.pal565 = b.pal565.slice();
+    b.pal565 = tmpPal;
+    for (const blk of [a, b]) {
+      if (blk._doc) {
+        blk._doc.palette = paletteHex(blk);
+        if (blk._doc.frames && blk._doc.frames[0] && blk._doc.frames[0] !== blk.pixels) {
+          blk._doc.frames[0].set(blk.pixels);
+          blk.pixels = blk._doc.frames[0];
+        }
+      }
+      blk.edited = true;
+      blk.paletteEdited = true;
+    }
+    refreshThumb(a);
+    refreshThumb(b);
+    if (state.current === i || state.current === j) {
+      selectBlock(state.current);
+    } else {
+      highlightThumb();
+      renderPreview();
+      updateInfo();
+      updateBadge();
+    }
+    notifyStashChange();
+    const okMsg = '已交换「' + (a._short || a._cat) + '」与「' + (b._short || b._cat) + '」的位置';
+    setStatus(okMsg);
+    if (hooks.toast) hooks.toast(okMsg, 'ok');
+    return true;
   }
 
   function updateBadge() {
@@ -13117,6 +13416,8 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
     parseCharTransform, parseCharTransformTarget, addNewRecord, removeAddedRecord, removeExistingRecord,
     parseSelfIdDigits, composeSelfId, nextSelfIdDigits, makeSelfId,
     frameForCharacterBlock,
+    importAssetPack, swapBlockPositions,
+    _matchPackBlock: matchPackBlock, _parsePackFileName: parsePackFileName,
   };
 })(window.PS = window.PS || {});
 </script>
@@ -15407,6 +15708,13 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
     "也可把一份": "You can also drop a",
     "素材调色板": "Asset palette",
     "导入参考图": "Import reference image",
+    "导入素材包": "Import asset pack",
+    "多选素材图片，按尺寸与文件名自动匹配到左侧素材；导入后可拖拽缩略图交换位置": "Select multiple asset images to auto-match them to the assets on the left by size and file name; drag thumbnails to swap positions after import",
+    "请先载入模板或 VDP JPG 再导入素材包": "Load a template or VDP JPG before importing an asset pack",
+    "所选文件不是图片，支持 PNG / JPG / WebP / GIF / BMP": "Selected files are not images; PNG / JPG / WebP / GIF / BMP are supported",
+    "素材包批量导入 · 缩略图拖拽换位": "Batch asset-pack import · drag thumbnails to swap",
+    "「自制人物」底部「导入素材包」可一次多选图片（也可把多张图片直接拖进自制人物工作区），按图片尺寸与文件名自动匹配到左侧素材（支持「角色帧01」「食物帧02」「壁纸01」「按钮03」「服装套1A1」等命名）；尺寸或命名对不上的图片会跳过并提示。": "Click “Import asset pack” at the bottom of Character Studio to select several images at once (or drop multiple images directly into the Character Studio workspace); they are auto-matched to the assets on the left by image size and file name (names such as character frame 01, food frame 02, wallpaper 01, button 03 or outfit set 1 A1 are supported). Images whose size or name does not match are skipped with a notice.",
+    "在左侧素材缩略图上按住拖动到另一张缩略图，可交换两张图片的位置（要求尺寸与色数相同）。": "Press and drag a thumbnail on the left onto another thumbnail to swap the two images' positions (requires the same size and colour count).",
     "导出全部帧": "Export all frames",
     "服装套装组": "Outfit set group",
     "导航栏背景": "Nav bar background",
@@ -15966,6 +16274,13 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
   rule(/^按钮 (\d+)$/, 'Button $1');
 
   // ---- persona-designer records & status ----
+  // asset pack import / thumbnail drag swap
+  rule(/^已按尺寸和命名导入 (\d+) 个素材$/, 'Imported $1 assets by size and name');
+  rule(/^已按尺寸和命名导入 (\d+) 个素材，跳过 (\d+) 个（尺寸或命名不匹配）$/, 'Imported $1 assets by size and name; skipped $2 (size or name mismatch)');
+  rule(/^已按尺寸和命名导入 (\d+) 个素材，跳过 (\d+) 个（尺寸或命名不匹配）：(.+)$/, 'Imported $1 assets by size and name; skipped $2 (size or name mismatch): $3');
+  rule(/^没有匹配到任何素材（共 (\d+) 张）：请检查图片尺寸与命名$/, 'No assets matched (out of $1 images): check image sizes and file names');
+  rule(/^已交换「(.+)」与「(.+)」的位置$/, function (m, a, b) { return 'Swapped positions of “' + tr(a) + '” and “' + tr(b) + '”'; });
+  rule(/^无法交换「(.+)」与「(.+)」：尺寸或色数不一致$/, function (m, a, b) { return 'Cannot swap “' + tr(a) + '” and “' + tr(b) + '”: size or colour count differs'; });
   rule(/^已保留自制人物当前绘制的 (\d+) 个素材，未套用导入模板$/, 'Kept $1 edited Character Studio assets; imported template not applied');
   rule(/^切换人物模板会丢弃当前已修改的 (\d+) 个素材，继续？$/, 'Switching character templates discards $1 modified assets. Continue?');
   rule(/^切换模板会丢弃当前已修改的 (\d+) 个素材，继续？$/, 'Switching templates discards $1 modified assets. Continue?');
@@ -18771,6 +19086,11 @@ body.rom-loaded .spec-pick-btn, body.rom-loaded .ds-pick-btn { display: inline-f
         '<li>支持 PNG / JPG / WebP / GIF / BMP；拖入多张普通图片会从落点帧起按序填入连续帧，统一按第一张取 16 色</li>' +
         '<li>拖入单张 P\'s 资源图片会自动拆成全部帧 / 块并填入属性</li>' +
         '<li>底部「导入参考图」按钮也支持一次多选；「自制人物」里把普通图片拖到<b>左侧某个素材缩略图</b>导入到该素材，拖入人物模板文件替换当前内容</li>' +
+        '</ul>' +
+        '<h3>素材包批量导入 · 缩略图拖拽换位</h3>' +
+        '<ul>' +
+        '<li>「自制人物」底部「导入素材包」可一次多选图片（也可把多张图片直接拖进自制人物工作区），按图片尺寸与文件名自动匹配到左侧素材（支持「角色帧01」「食物帧02」「壁纸01」「按钮03」「服装套1A1」等命名）；尺寸或命名对不上的图片会跳过并提示。</li>' +
+        '<li>在左侧素材缩略图上按住拖动到另一张缩略图，可交换两张图片的位置（要求尺寸与色数相同）。</li>' +
         '</ul>' +
         '<h3>多帧画板（食物 / 零食 / 饰品 / 衣服）</h3>' +
         '<ul>' +
